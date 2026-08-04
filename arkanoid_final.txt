@@ -1,0 +1,196 @@
+import pygame
+
+pygame.init()
+
+window = pygame.display.set_mode((500, 500))
+
+background = (200, 255, 255)
+
+window.fill(background)
+
+clock = pygame.time.Clock()
+
+class Area():
+    def __init__(self, x=0, y=0, width=10, height=10, color=None):
+        self.rect = pygame.Rect(x, y, width, height)
+        self.fill_color = color
+    
+    def color(self, new_color): # RED για λάθος, GREEN για σωστό κλικ
+        self.fill_color = new_color
+    
+    def fill(self):
+        pygame.draw.rect(window, self.fill_color, self.rect)
+
+    def outline(self, frame_color, thickness):
+        pygame.draw.rect(window, frame_color, self.rect, thickness)
+
+    def collidepoint(self, x, y):
+        return self.rect.collidepoint(x, y) # Boolean -> True or False
+
+    def colliderect(self, rect):
+        return self.rect.colliderect(rect)
+
+class Label(Area):
+    def set_text(self, text, fsize=12, text_color=(0, 0, 0)):
+        self.image = pygame.font.SysFont('verdana', fsize).render(text, True, text_color)
+
+    def draw(self, shift_x=0, shift_y=0):
+        self.fill()
+        window.blit(self.image, (self.rect.x + shift_x, self.rect.y + shift_y))
+
+class Picture(Area): # child of area class
+    def __init__(self, filename, x=0, y=0, width=10, height=10):
+        super().__init__(x=x, y=y, width=width, height=height, color=None)
+        self.image = pygame.image.load(filename)
+    
+    def draw(self):
+        window.blit(self.image, (self.rect.x, self.rect.y))
+
+ball = Picture("ball.png", 150, 200, 50, 50)
+platform = Picture("platform.png", 160, 350, 100, 30)
+
+start_x = 5
+start_y = 5
+
+count = 9
+
+monsters = []
+
+for j in range(3): # 3 γραμμές
+    y = start_y + 55*j
+    x = start_x + 27.5*j 
+
+    for i in range(count):
+        enemy = Picture("enemy.png", x, y, 50, 50)
+
+        monsters.append(enemy)
+        x = x + 55
+    count = count - 1
+
+
+clock = pygame.time.Clock()
+
+game_over = False
+
+move_right = False # Flags / σημαιάκια
+move_left = False
+
+platform.color(background)
+ball.color(background)
+
+speed_x = 5
+speed_y = 5
+
+while game_over != True:
+    platform.fill()
+    ball.fill()
+
+    for event in pygame.event.get():
+        # if event.type == pygame.QUIT:
+        #     game_over = True
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_RIGHT:
+                move_right = True
+            if event.key == pygame.K_LEFT:
+                move_left = True
+        elif event.type == pygame.KEYUP:
+            if event.key == pygame.K_RIGHT:
+                move_right = False
+            if event.key == pygame.K_LEFT:
+                move_left = False
+
+
+    if move_right:
+        platform.rect.x += 5
+
+    if move_left:
+        platform.rect.x -= 5
+
+    ball.rect.x += speed_x
+    ball.rect.y += speed_y
+
+    if platform.rect.x < 0:
+        platform.rect.x += 7
+    
+    if platform.rect.x > 400:
+        platform.rect.x -= 7
+        
+
+    if ball.rect.x < 0 or ball.rect.x > 450:
+        speed_x *= -1
+    
+    if ball.rect.y < 0: #or ball.rect.y > 380:
+        speed_y *= -1
+
+    if ball.colliderect(platform.rect):
+        speed_y *= -1
+
+    if ball.rect.y > 370:
+        lose = Label(150, 150, 50, 50, background)
+        lose.set_text("YOU LOST!!!", 60, (255, 0, 0))
+        lose.draw(10, 10)
+        game_over = True
+
+    for m in monsters:
+        m.draw()
+        if m.rect.colliderect(ball.rect):
+            monsters.remove(m)
+            m.color(background)
+            m.fill()
+            speed_y *= -1
+
+    if len(monsters) == 0:
+        win = Label(150, 150, 50, 50, background)
+        win.set_text("YOU WON!!!", 60, (0, 255, 0))
+        win.draw(10, 10)
+        game_over = True
+    
+    ball.draw()
+    platform.draw()
+
+    pygame.display.update()
+    clock.tick(40)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# from time import time
+
+# start = time()
+# print("Hello")
+# new_time = time()
+
+# xronos_arxikos = time()
+
+# total = int(new_time-start)
+
+# print(total)
+
+# xronos_telikos = time()
+
+# total_time = xronos_telikos - xronos_arxikos
+# print("This is the total_time:", total_time)

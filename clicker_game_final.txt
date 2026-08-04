@@ -1,0 +1,152 @@
+import pygame
+from random import randint
+
+pygame.init()
+
+window = pygame.display.set_mode((500, 500))
+
+window.fill((200, 255, 255)) # R, G, B
+
+RED = (255, 0, 0)
+
+clock = pygame.time.Clock()
+
+class Area():
+    def __init__(self, x=0, y=0, width=10, height=10, color=None):
+        self.rectangle = pygame.Rect(x, y, width, height)
+        self.fill_color = color
+    
+    def color(self, new_color):
+        self.fill_color = new_color
+    
+    def fill(self): # Σχεδιάζει ένα χρωματισμένο ορθογώνιο
+        pygame.draw.rect(window, self.fill_color, self.rectangle)
+    
+    def outline(self, outline_color, thickness):
+        pygame.draw.rect(window, outline_color, self.rectangle, thickness)
+    
+    def collidepoint(self, x, y):
+        return self.rectangle.collidepoint(x, y) # Περιέχει η κάρτα το x, y; True/False
+
+class Label(Area):
+    def set_text(self, text, fsize=12, text_color=(0, 0, 0)): # Φτιάχνει το κείμενο
+        self.image = pygame.font.SysFont('verdana', fsize).render(text, True, text_color) # True is for AA
+    
+    def draw(self, shift_x=0, shift_y=0):
+        self.fill() # Να φτιάχνει το ζωγραφισμένο ορθογώνιο
+        window.blit(self.image, (self.rectangle.x + shift_x, self.rectangle.y + shift_y))
+
+YELLOW = (255, 255, 0)
+DARK_BLUE = (0, 0, 100)
+BLUE_VIOLET = (100, 70, 240)
+RED = (255, 0, 0)
+GREEN = (0, 255, 0)
+LIGHT_RED = (255, 100, 100)
+LIGHT_GREEN = (100, 255, 100)
+
+cards = []
+
+num_cards = 4
+
+x = 70 # Μεταβλητή - αλλάζει αναλόγως
+
+for i in range(num_cards):
+    new_card = Label(x, 170, 70, 100, YELLOW)
+    new_card.outline(BLUE_VIOLET, 7)
+    new_card.set_text("CLICK", 26)
+    cards.append(new_card)
+    x = x + 100 # x += 100
+
+wait = 0
+
+from random import randint
+from time import time
+
+time_text = Label(0, 0, 100, 100, (200, 255, 255))
+time_text.set_text("Time:", 40, DARK_BLUE)
+time_text.draw(20, 20)
+
+timer = Label(50, 55, 50, 50, (200, 255, 255))
+timer.set_text("0", 40, DARK_BLUE)
+timer.draw(0, 0)
+
+points_text = Label(350, 0, 50, 50, (200, 255, 255))
+points_text.set_text("Points:", 40, DARK_BLUE)
+points_text.draw(20, 20)
+
+score = Label(405, 55, 50, 50, (200, 255, 255))
+score.set_text("0", 40, DARK_BLUE)
+score.draw(0, 0)
+
+points = 0
+
+start_time = time() # Αρχικός χρόνος - Σταθερός
+current_time = start_time # Μεταβάλλεται ανά δευτερόλεπτο
+
+while True:
+    if wait == 0:
+        wait = 20
+
+        click_location = randint(0, len(cards) - 1)
+
+        for i in range(num_cards):
+
+            cards[i].color(YELLOW)
+
+            if i == click_location: # Αν στην επανάληψη i βρήκα τη θέση του click
+                cards[i].draw(10, 30) # Σχεδιάζω τη λέξη click
+                
+            else:
+                cards[i].fill() # Αλλιώς απλά θα γεμίσω με χρώμα
+    else:
+        wait -= 1
+
+    for event in pygame.event.get():
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_r: # RESTART
+                start_time = time()
+                current_time = start_time
+                points = 0
+                score.set_text("0", 40, DARK_BLUE)
+                score.draw(0, 0)
+
+                timer.set_text("0", 40, DARK_BLUE)
+                timer.draw(0, 0)
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            x, y = event.pos # Λαμβάνει το position (τη θέση) του κλικ που πραγματοποιήσαμε
+
+            for i in range(num_cards):
+                if cards[i].collidepoint(x, y):
+                    if i == click_location: # Ελέγχω πού βρίσκεται η λέξη click
+                        cards[i].color(GREEN) # Αν πατήσω μία κάρτα που περιέχει τη λέξη, η κάρτα γίνεται πράσινη
+                        points += 1
+                    else:
+                        cards[i].color(RED) # Αλλιώς, γίνεται κόκκινη
+                        points -= 1
+
+                    cards[i].fill() # Σχεδιάζω και γεμίζω με το χρώμα αυτό το ορθογώνιο που πάτησα
+                    score.set_text(str(points), 40, DARK_BLUE)
+                    score.draw(0, 0)
+
+    new_time = time() # Ανανεώνεται συνεχώς
+
+    if int(new_time) - int(current_time) == 1:
+        timer.set_text(str(int(new_time - start_time)), 40, DARK_BLUE)
+        timer.draw(0, 0)
+        current_time = new_time
+
+    if new_time - start_time > 11 and points != 5: # Έλεγχος ήττας
+        lose_window = Label(0, 0, 500, 500, LIGHT_RED)
+        lose_window.set_text("YOU LOST!!!", 70, RED)
+        lose_window.draw(150, 200)
+    
+    if points == 5:
+        win_window = Label(0, 0, 500, 500, LIGHT_GREEN)
+        win_window.set_text("YOU WON!!!", 70, DARK_BLUE)
+        win_window.draw(150, 200)
+
+    if new_time - start_time > 20:
+        break
+
+    pygame.display.update()
+    clock.tick(40)
