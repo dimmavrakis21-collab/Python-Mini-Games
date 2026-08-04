@@ -191,7 +191,8 @@ Game Physics → Multiple Objects → Collision Systems → Win/Lose States
 
 **Dimitrios Mavrakis**
 
-Artificial Inteligence was used to edit this README (ChatGPT). 
-
 A collection of Python projects developed as part of my programming and software development journey.
+
+
+Artificial Inteligence was used to edit this README (ChatGPT). 
 
